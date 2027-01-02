@@ -1,0 +1,41 @@
+name: Pubblica TelecomAnt 0.10.1 e TelecomAnt TV 1.5.0
+on:
+  push:
+    branches: [publish-apk-0.10.1]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'antonionovelli92/TelecomAnt-downloads'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Controlla gli APK e pubblica con la guida
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          phone=TelecomAnt-0.10.1.apk
+          tv=TelecomAnt-TV-1.5.0.apk
+          for apk in "$phone" "$tv"; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/$apk?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$apk"
+          done
+          echo "8244a2d46246252b330e1c27c4f92f0292b788d8e315122c500a0ffba2e78ce3  $phone" | sha256sum --check
+          echo "0cacf584f02c1513813d852b2785647e072d2480d11dd9c51d19918d0198d70d  $tv" | sha256sum --check
+          cat > guide.md <<'END_GUIDE'
+          ## TelecomAnt 0.10.1 · Live View
+
+          [Scarica TelecomAnt 0.10.1 · APK per telefono](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/download/v0.10.1/TelecomAnt-0.10.1.apk)
+
+          Installa l’aggiornamento sopra la versione precedente. In Live View orizzontale i comandi lasciano visibile il contenuto. Usa l’occhio per nasconderli e la X per chiudere. Il flusso locale si ferma uscendo dalla vista, passando in background o dopo tre minuti senza interazione. Nessuna registrazione, nessun audio.
+
+          **PC → Live View** richiede il componente Windows privato. Con il componente aggiornato il cursore risponde ai movimenti del touchpad indipendentemente dal caricamento delle immagini. Il consenso sul PC resta revocabile in qualsiasi momento.
+
+          **Google TV → Altre app → Comandi → Live View** richiede [TelecomAnt TV 1.5.0 · APK per Android TV](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/download/v0.10.1/TelecomAnt-TV-1.5.0.apk) sulla TV, configurato e abbinato al telefono. [Guida alla configurazione](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/tag/v0.9.23).
+
+          Autorizza ogni sessione sul televisore entro 55 secondi. Se la richiesta non appare, apri TelecomAnt TV durante il tentativo e seleziona Autorizza Live View. Conferma solo quando vuoi condividere lo schermo con il telefono abbinato, incluse eventuali informazioni personali visibili. Le superfici protette possono apparire nere. Smart View resta disponibile separatamente per le informazioni del lettore.
+
+          Test con dati sintetici e layout simulati. La latenza sul telefono e la condivisione completa sulla TV fisica restano da verificare.
+          END_GUIDE
+          gh release create v0.10.1 "$phone" "$tv" --repo "$GITHUB_REPOSITORY" --verify-tag --title "TelecomAnt 0.10.1 e TelecomAnt TV 1.5.0" --latest --notes-file guide.md
