@@ -1,0 +1,39 @@
+name: Pubblica TelecomAnt 0.9.25
+on:
+  push:
+    branches: [publish-apk-0.9.25]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'antonionovelli92/TelecomAnt-downloads'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Controlla e pubblica il solo APK del telefono
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          phone=TelecomAnt-0.9.25.apk
+          gh api "repos/$GITHUB_REPOSITORY/contents/$phone?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$phone"
+          echo "f1e9c049b436b1a729121ef09b47e9fcd18914f0e22f25a28978fb35866b0aa7  $phone" | sha256sum --check
+          cat > guide.md <<'END_GUIDE'
+          ## TelecomAnt 0.9.25 per Android
+
+          [Scarica TelecomAnt 0.9.25 · APK](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/download/v0.9.25/TelecomAnt-0.9.25.apk)
+
+          Aggiorna il telefono sopra la versione esistente. Non occorre passare dalla 0.9.23. Se la Chromecast ha già TelecomAnt TV 1.4.1, lasciala invariata. Per la prima configurazione consulta la [guida al lettore e al componente TV](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/tag/v0.9.23).
+
+          **Prime Video sulla Chromecast**
+
+          Con Tasti dinamici attivi sul telecomando Google TV, tocca il fumetto con l’onda audio. Se Prime non comunica le lingue, attendi che la barra del video scompaia e tocca **Vai a CC** oppure **Vai ad Audio**. Controlla la voce evidenziata sul televisore e premi **OK**. Per scegliere la lingua dei sottotitoli entra in **Lingue**.
+
+          Le scorciatoie spostano la selezione senza confermare. Sono state provate da PC sulla Chromecast con la fila Ricomincia, Prossimo episodio, CC, Audio. Su film, ultimi episodi e altre versioni del lettore l’ordine può cambiare. Usa le frecce della scheda per correggere la selezione prima di confermare.
+
+          Disney+ e Crunchyroll continuano a usare le voci riconosciute sulla TV. Su Netflix i comandi standard sono sperimentali. Se il lettore li ignora, usa il touchpad. Nessun nuovo permesso.
+
+          SHA-256 · `f1e9c049b436b1a729121ef09b47e9fcd18914f0e22f25a28978fb35866b0aa7`
+          END_GUIDE
+          gh release create v0.9.25 "$phone" --repo "$GITHUB_REPOSITORY" --verify-tag --title "TelecomAnt 0.9.25" --latest --notes-file guide.md
