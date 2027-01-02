@@ -1,0 +1,36 @@
+name: Pubblica TelecomAnt 0.10.2
+on:
+  push:
+    branches: [publish-apk-0.10.2]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'antonionovelli92/TelecomAnt-downloads'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Controlla e pubblica il solo APK del telefono
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          phone=TelecomAnt-0.10.2.apk
+          gh api "repos/$GITHUB_REPOSITORY/contents/$phone?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$phone"
+          echo "d59fe8d5035294b9613c13dfcc97f652655fb36ee1f8125310388f25f3541100  $phone" | sha256sum --check
+          cat > guide.md <<'END_GUIDE'
+          ## TelecomAnt 0.10.2 · Live View su Google TV
+
+          [Scarica TelecomAnt 0.10.2 · APK](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/download/v0.10.2/TelecomAnt-0.10.2.apk)
+
+          Aggiorna il telefono sopra la versione precedente. Restano compatibili [TelecomAnt TV 1.5.0](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/tag/v0.10.1) e il componente Windows esistente.
+
+          - Google TV ha un tasto Live View in alto, tra accensione e microfono. LG conserva Ingressi HDMI.
+          - Durante la richiesta, guarda la TV e usa frecce e OK sul Fold per confermare la voce evidenziata. Se la finestra di sistema non accetta i tasti del telefono, usa il telecomando fisico.
+          - Con la condivisione attiva, il tasto miniatura permette di tornare al telecomando senza interrompere la sessione. Trascina il riquadro per spostarlo, toccalo per ingrandirlo.
+          - La X termina la condivisione. Anche il passaggio in background e tre minuti senza interazione la interrompono. Ogni nuova sessione richiede il consenso sulla TV. Le immagini protette possono apparire nere.
+
+          Verifiche simulate su comandi, scadenze, doppio tocco, miniatura e layout. La navigazione del consenso dipende dal dispositivo Android TV.
+          END_GUIDE
+          gh release create v0.10.2 "$phone" --repo "$GITHUB_REPOSITORY" --verify-tag --title "TelecomAnt 0.10.2" --latest --notes-file guide.md
