@@ -1,0 +1,45 @@
+name: Pubblica TelecomAnt 0.10.0
+on:
+  push:
+    branches: [publish-apk-0.10.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'antonionovelli92/TelecomAnt-downloads'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Controlla e pubblica il solo APK del telefono
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          phone=TelecomAnt-0.10.0.apk
+          gh api "repos/$GITHUB_REPOSITORY/contents/$phone?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$phone"
+          echo "02db32767d9f516eeacee60f32e07bf269a09a555fd87cd34e721c236151c3d1  $phone" | sha256sum --check
+          cat > guide.md <<'END_GUIDE'
+          ## TelecomAnt 0.10.0 per Android
+
+          [Scarica TelecomAnt 0.10.0 · APK](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/download/v0.10.0/TelecomAnt-0.10.0.apk)
+
+          Aggiornamento del solo telefono, installabile sopra la versione precedente. Il componente Windows è privato. La Chromecast può mantenere TelecomAnt TV 1.4.1.
+
+          **PC · Live View sulla rete di casa**
+
+          Con il componente Windows aggiornato, fai clic destro sull’icona di TelecomAnt PC accanto all’orologio e scegli **Consenti Live View al telefono abbinato**. Il consenso è inizialmente disattivato. Rimane valido per quel telefono finché non viene revocato. I monitor possono mostrare informazioni personali.
+
+          Dal telefono apri **PC → Live View**. Tocca Monitor per cambiare schermo, l’anteprima per espandere e l’occhio per nascondere i controlli. Touchpad, rotella e tastiera richiedono anche l’autorizzazione agli ingressi sul PC. Nessun audio del desktop.
+
+          La X chiude la sessione. **Interrompi** sul PC revoca anche il consenso. Il flusso si ferma uscendo dalla vista, passando in background o dopo tre minuti senza interazione. Nessuna acquisizione periodica del desktop quando Live View è chiusa. Nessun accesso via Internet, VPN aggiuntiva o Wake-on-LAN per il PC.
+
+          **Google TV · Smart View**
+
+          Da Altre app → Comandi → Smart View trovi l’app rilevata e i dati disponibili del lettore, incluse le eventuali anteprime già autorizzate. Nessuna cattura dello schermo TV. [Configurazione del componente TV](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/tag/v0.9.23).
+
+          Verifiche con schermi sintetici e layout simulati. Fluidità e consumi sul telefono fisico ancora da misurare.
+
+          SHA-256 · `02db32767d9f516eeacee60f32e07bf269a09a555fd87cd34e721c236151c3d1`
+          END_GUIDE
+          gh release create v0.10.0 "$phone" --repo "$GITHUB_REPOSITORY" --verify-tag --title "TelecomAnt 0.10.0" --latest --notes-file guide.md
