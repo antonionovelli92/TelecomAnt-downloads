@@ -1,0 +1,38 @@
+name: Pubblica TelecomAnt 0.9.24
+on:
+  push:
+    branches: [publish-apk-0.9.24]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'antonionovelli92/TelecomAnt-downloads'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Controlla e pubblica il solo APK del telefono
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          phone=TelecomAnt-0.9.24.apk
+          gh api "repos/$GITHUB_REPOSITORY/contents/$phone?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$phone"
+          echo "b41252d429e4f3770f78ff26c25c2607a1135a76cd5b3d2e22349b55b47ac179  $phone" | sha256sum --check
+          cat > guide.md <<'END_GUIDE'
+          ## TelecomAnt 0.9.24 per Android
+
+          [Scarica TelecomAnt 0.9.24 · APK](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/download/v0.9.24/TelecomAnt-0.9.24.apk)
+
+          Aggiorna il telefono sopra la versione esistente. Non occorre passare dalla 0.9.23. Se la Chromecast ha già TelecomAnt TV 1.4.1, lasciala invariata. Per la prima configurazione consulta la [guida al lettore e al componente TV](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/tag/v0.9.23).
+
+          Con Tasti dinamici attivi sul telecomando Google TV, tocca il fumetto con l’onda audio. I controlli cambiano in base al lettore e alle opzioni visibili sulla TV.
+
+          - Disney+ può mostrare audio e sottotitoli in colonne distinte. Su Crunchyroll la lista aperta sulla TV si espande sul telefono.
+          - Quando Netflix o Prime Video non comunicano le tracce, prova Sottotitoli On/Off e Cambia audio. Il lettore può ignorare i comandi standard di Android TV. In tal caso usa il touchpad nella stessa scheda.
+          - La timeline richiede posizione, durata e supporto allo spostamento. Senza durata possono comparire i salti relativi di −10 e +30 secondi. Episodi e Salta intro richiedono i rispettivi comandi visibili e riconoscibili.
+          - Anteprima facoltativa, disattivata di default in TelecomAnt TV. Nessuna ricerca esterna di immagini o titoli.
+
+          SHA-256 · `b41252d429e4f3770f78ff26c25c2607a1135a76cd5b3d2e22349b55b47ac179`
+          END_GUIDE
+          gh release create v0.9.24 "$phone" --repo "$GITHUB_REPOSITORY" --verify-tag --title "TelecomAnt 0.9.24" --latest --notes-file guide.md
