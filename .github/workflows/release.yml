@@ -1,0 +1,55 @@
+name: Pubblica TelecomAnt 0.9.23 e TelecomAnt TV 1.4.1
+on:
+  push:
+    branches: [publish-apk-0.9.23]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'antonionovelli92/TelecomAnt-downloads'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Controlla gli APK e pubblica con la guida
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          phone=TelecomAnt-0.9.23.apk
+          tv=TelecomAnt-TV-1.4.1.apk
+          for apk in "$phone" "$tv"; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/$apk?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$apk"
+          done
+          echo "01c62ac0abbe11f47f7b8f7228fb5beb232b802f1cfffa63c4716043788a4f46  $phone" | sha256sum --check
+          echo "5af7fe3220bc931028586f45ff45d18fc9bfe24fcb77bde1c68515013fa4a313  $tv" | sha256sum --check
+          cat > guide.md <<'END_GUIDE'
+          ## TelecomAnt per Android
+
+          [Scarica TelecomAnt 0.9.23 · APK del telefono](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/download/v0.9.23/TelecomAnt-0.9.23.apk)
+
+          [Scarica TelecomAnt TV 1.4.1 · APK per Google TV](https://github.com/antonionovelli92/TelecomAnt-downloads/releases/download/v0.9.23/TelecomAnt-TV-1.4.1.apk)
+
+          Installa sul dispositivo corrispondente sopra la versione precedente per conservare gli abbinamenti. Non serve aggiornare il componente PC.
+
+          ### Lettore sul telefono
+
+          In TelecomAnt TV scegli **Attiva timeline**. Su Google TV abilita TelecomAnt TV · Riproduzione. Per leggere le opzioni visibili del lettore, attiva anche **TelecomAnt · Lettore** nelle impostazioni di accessibilità. Sul telefono seleziona Google TV, attiva Tasti dinamici e tocca l’icona delle lingue durante un episodio.
+
+          - Disney+ e Crunchyroll possono esporre le scelte audio e sottotitoli quando è aperto il menu sulla TV. Il numero e lo stato delle voci dipendono dal contenuto. Se la lista scompare, riapri il menu.
+          - Netflix e Prime Video non hanno esposto le lingue nelle prove. Prova **Sottotitoli On/Off** e **Cambia audio**. Le app possono ignorare i tasti standard di Android TV. In tal caso usa il touchpad per navigare nel menu sulla TV.
+          - Quando sono disponibili durata, posizione e comando di spostamento, tieni premuto il tasto colorato di avanzamento, scorri sulla barra e rilascia. Un tocco breve avanza di 30 secondi. Senza durata possono comparire −10 s e +30 s.
+          - Salta intro e cambio episodio compaiono solo se il lettore espone il pulsante corrispondente. Non sono garantiti per tutti i titoli.
+
+          ### Privacy
+
+          L’accesso alle notifiche autorizza il controllo delle sessioni multimediali. TelecomAnt non legge né salva notifiche. Il servizio di accessibilità del lettore è facoltativo e limitato alle quattro app indicate. Trasmette al telefono abbinato i comandi riconosciuti e le etichette delle tracce, senza schermate. Puoi revocare entrambi i permessi nelle impostazioni di Google TV.
+
+          **Condividi anteprima episodio** è disattivata di default. Se attivata sulla TV, può inviare titolo, numeri e immagine forniti dal lettore al telefono abbinato durante la connessione, senza cronologia o ricerche esterne. Per l’uso quotidiano lascia spento il debug wireless.
+
+          ### SHA-256
+
+          - Telefono `01c62ac0abbe11f47f7b8f7228fb5beb232b802f1cfffa63c4716043788a4f46`
+          - TV `5af7fe3220bc931028586f45ff45d18fc9bfe24fcb77bde1c68515013fa4a313`
+          END_GUIDE
+          gh release create v0.9.23 "$phone" "$tv" --repo "$GITHUB_REPOSITORY" --verify-tag --title "TelecomAnt 0.9.23 e TelecomAnt TV 1.4.1" --latest --notes-file guide.md
